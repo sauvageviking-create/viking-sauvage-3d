@@ -40,7 +40,7 @@ function RotatingCube() {
 
 // ─── Drakkar 3D ───────────────────────────────────────────────────────────────
 function Drakkar() {
-  const { scene } = useGLTF('/models/drakkar_web.glb')
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/drakkar_web.glb`)
   const groupRef = useRef()
   const currentRotY = useRef(Math.PI)
   const prevX = useRef(0)
@@ -250,4 +250,4 @@ export default function App() {
   )
 }
 
-useGLTF.preload('/models/drakkar_web.glb')
+useGLTF.preload(`${import.meta.env.BASE_URL}models/drakkar_web.glb`)
