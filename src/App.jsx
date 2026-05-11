@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -10,6 +10,21 @@ gsap.registerPlugin(ScrollTrigger)
 
 // Module-level mutable state — no re-renders needed
 const scrollState = { progress: 0 }
+const viewState = { maxX: 6 }
+
+// ─── Responsive Camera ──────────────────────────────────────────────────────────
+function ResponsiveCamera() {
+  const { camera, size } = useThree()
+
+  useEffect(() => {
+    const isPortrait = size.height > size.width
+    camera.fov = isPortrait ? 80 : 55
+    camera.updateProjectionMatrix()
+    viewState.maxX = isPortrait ? 2.8 : 6
+  }, [camera, size.width, size.height])
+
+  return null
+}
 
 // ─── 3D Cube ──────────────────────────────────────────────────────────────────
 function RotatingCube() {
@@ -64,7 +79,7 @@ function Drakkar() {
     const elapsed = state.clock.elapsedTime
 
     // Zigzag trajectory (2 allers-retours pendant le scroll 0→1)
-    const posX = Math.sin(t * Math.PI * 2) * 6
+    const posX = Math.sin(t * Math.PI * 2) * viewState.maxX
     const posY = 3 - t * 6 + Math.sin(elapsed * 1.5) * 0.1
     groupRef.current.position.set(posX, posY, -2)
 
@@ -197,6 +212,7 @@ export default function App() {
       {/* Fixed 3D canvas background */}
       <div className="canvas-bg">
         <Canvas camera={{ position: [0, 0, 6], fov: 55 }}>
+          <ResponsiveCamera />
           <ambientLight intensity={0.4} />
           <directionalLight position={[6, 6, 6]} intensity={1.8} />
           <directionalLight position={[-4, -2, -4]} color="#FF6B00" intensity={0.8} />
