@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewer 3D - Drakkar Viking Sauvage</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #0d1117;
+            color: white;
+            font-family: 'Barlow', sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00c3ff;
+            text-shadow: 0 0 10px rgba(0, 195, 255, 0.5);
+            pointer-events: none;
+            z-index: 10;
+        }
+        .error-msg {
+            color: #ff3b30 !important;
+            text-shadow: none !important;
+            text-align: center;
+        }
+    </style>
+    
+    <!-- Polyfill pour les import maps (support des anciens navigateurs) -->
+    <script async src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script>
+    
+    <!-- Définition des modules Three.js via CDN -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Texte de chargement -->
+    <div id="loading">Chargement du Drakkar...</div>
+
+    <!-- Conteneur pour le canvas 3D -->
+    <div id="canvas-container"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        // 1. Initialisation de la scène
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#0d1117'); // Fond sombre (Nuit viking)
+        scene.fog = new THREE.FogExp2('#0d1117', 0.03); // Léger brouillard pour la profondeur
+
+        // 2. Caméra
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(-8, 5, 10); // Position de départ
+
+        // 3. Rendu (Renderer)
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Optimisation performance
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // 4. Contrôles (Orbite à la souris)
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true; // Mouvement fluide
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 3; // Zoom minimum
+        controls.maxDistance = 30; // Zoom maximum
+        controls.maxPolarAngle = Math.PI / 2 + 0.1; // Empêcher de trop descendre sous le sol
+
+        // 5. Lumières
+        // Lumière ambiante globale (douce)
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambientLight);
+
+        // Lumière directionnelle chaude (Soleil levant / Couchant)
+        const dirLight = new THREE.DirectionalLight('#D4A84B', 2.0);
+        dirLight.position.set(-10, 10, 5);
+        dirLight.castShadow = true;
+        // Configuration des ombres
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.top = 10;
+        dirLight.shadow.camera.bottom = -10;
+        dirLight.shadow.camera.left = -10;
+        dirLight.shadow.camera.right = 10;
+        scene.add(dirLight);
+
+        // Lumière de remplissage bleue (Reflet de la mer/nuit)
+        const fillLight = new THREE.DirectionalLight('#1B4F72', 1.0);
+        fillLight.position.set(10, 5, -5);
+        scene.add(fillLight);
+
+        // 6. Environnement Optionnel (Grille)
+        const gridHelper = new THREE.GridHelper(30, 30, '#00c3ff', '#222222');
+        gridHelper.position.y = -0.5; // Placer la grille légèrement sous 0
+        gridHelper.material.opacity = 0.2;
+        gridHelper.material.transparent = true;
+        scene.add(gridHelper);
+
+        // 7. Chargement du modèle .glb
+        const loader = new GLTFLoader();
+        const loadingDiv = document.getElementById('loading');
+
+        loader.load(
+            'drakkar_export.glb',
+            function (gltf) {
+                const model = gltf.scene;
+
+                // Activer les ombres pour toutes les parties du modèle
+                model.traverse(function (child) {
+                    if (child.isMesh) {
+                        child.castShadow = true;
+                        child.receiveShadow = true;
+                    }
+                });
+
+                // Centrer le modèle
+                const box = new THREE.Box3().setFromObject(model);
+                const center = box.getCenter(new THREE.Vector3());
+                model.position.x += (model.position.x - center.x);
+                model.position.z += (model.position.z - center.z);
+                // L'aligner juste au-dessus de la grille
+                model.position.y += (-box.min.y) - 0.5;
+
+                scene.add(model);
+
+                // Cacher l'écran de chargement
+                loadingDiv.style.display = 'none';
+            },
+            function (xhr) {
+                // Progression (Si le serveur renvoie le Content-Length)
+                if (xhr.total > 0) {
+                    const percent = Math.round((xhr.loaded / xhr.total) * 100);
+                    loadingDiv.innerHTML = `Chargement du Drakkar... ${percent}%`;
+                }
+            },
+            function (error) {
+                console.error('Erreur de chargement:', error);
+                loadingDiv.innerHTML = 'Erreur : Impossible de charger "drakkar_export.glb".<br><span style="font-size:1rem; font-weight:normal;">(Avez-vous bien généré le fichier depuis Blender dans ce même dossier ?)</span>';
+                loadingDiv.classList.add('error-msg');
+            }
+        );
+
+        // 8. Boucle d'animation
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Mise à jour des contrôles
+            controls.update();
+            
+            // Rendu de la scène
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 9. Gestion du redimensionnement de la fenêtre
+        window.addEventListener('resize', function () {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

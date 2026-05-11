@@ -1,0 +1,11 @@
+Model Information:
+* title:	Drakkar
+* source:	https://sketchfab.com/3d-models/drakkar-37dbe6fb6d1f44caa68a19388c5393ba
+* author:	fan3d (https://sketchfab.com/fan3d)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Drakkar" (https://sketchfab.com/3d-models/drakkar-37dbe6fb6d1f44caa68a19388c5393ba) by fan3d (https://sketchfab.com/fan3d) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

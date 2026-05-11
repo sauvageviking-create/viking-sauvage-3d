@@ -1,0 +1,183 @@
+:root {
+  --orange: #ff6b00;
+  --orange-light: #ff8c33;
+  --bg: #080808;
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.5);
+  --glass: rgba(8, 8, 8, 0.62);
+  --glass-border: rgba(255, 107, 0, 0.18);
+  --radius: 20px;
+}
+
+/* ── Base ──────────────────────────────────────────────────────────── */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Helvetica Neue', 'Arial', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: auto;
+}
+
+.app {
+  position: relative;
+}
+
+/* ── Fixed 3D Canvas ───────────────────────────────────────────────── */
+.canvas-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* ── Overlay ───────────────────────────────────────────────────────── */
+.overlay {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ── Sections ──────────────────────────────────────────────────────── */
+.section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 2rem;
+}
+
+.section-content {
+  pointer-events: auto;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 5rem 6rem;
+  text-align: center;
+  max-width: 860px;
+  width: 100%;
+  opacity: 0; /* animated by GSAP */
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────── */
+.section-hero .section-content {
+  background: rgba(8, 8, 8, 0.48);
+  border-color: rgba(255, 107, 0, 0.32);
+  padding: 6rem 7rem;
+}
+
+.hero-tag {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--orange);
+  border: 1px solid rgba(255, 107, 0, 0.35);
+  padding: 0.4em 1.3em;
+  border-radius: 999px;
+  margin-bottom: 2rem;
+}
+
+h1 {
+  font-size: clamp(3.8rem, 10vw, 8.5rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  background: linear-gradient(140deg, #ffffff 0%, var(--orange) 60%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  margin-top: 1.6rem !important;
+  font-size: 1rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted) !important;
+}
+
+/* ── Service sections ──────────────────────────────────────────────── */
+.section-num {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 1rem;
+}
+
+h2 {
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+p {
+  font-size: 1.05rem;
+  color: var(--muted);
+  margin-top: 1.2rem;
+  line-height: 1.75;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── Contact ───────────────────────────────────────────────────────── */
+#contact .section-content {
+  border-color: rgba(255, 107, 0, 0.35);
+}
+
+.contact-sub {
+  font-size: 1.05rem;
+  color: var(--muted);
+  margin-top: 1.2rem;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cta-btn {
+  display: inline-block;
+  margin-top: 2.8rem;
+  padding: 1rem 3.8rem;
+  background: var(--orange);
+  color: #fff;
+  text-decoration: none;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cta-btn:hover {
+  background: var(--orange-light);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 50px rgba(255, 107, 0, 0.45);
+}
+
+/* ── Responsive ────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .section-content {
+    padding: 3rem 1.8rem;
+  }
+
+  .section-hero .section-content {
+    padding: 4rem 2rem;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 14vw, 5rem);
+  }
+
+  h2 {
+    font-size: clamp(1.8rem, 7vw, 2.8rem);
+  }
+}

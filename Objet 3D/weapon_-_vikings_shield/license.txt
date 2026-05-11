@@ -1,0 +1,11 @@
+Model Information:
+* title:	Weapon - Viking's Shield
+* source:	https://sketchfab.com/3d-models/weapon-vikings-shield-c2e6420a1804421f9a3592a9dfc4e2f1
+* author:	mefq (https://sketchfab.com/thatmefq)
+
+Model License:
+* license type:	CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+* requirements:	Author must be credited. No commercial use. Modified versions must have the same license.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Weapon - Viking's Shield" (https://sketchfab.com/3d-models/weapon-vikings-shield-c2e6420a1804421f9a3592a9dfc4e2f1) by mefq (https://sketchfab.com/thatmefq) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
