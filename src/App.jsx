@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useGLTF } from '@react-three/drei'
+import { useGLTF, useAnimations } from '@react-three/drei'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -26,29 +26,23 @@ function ResponsiveCamera() {
   return null
 }
 
-// ─── 3D Cube ──────────────────────────────────────────────────────────────────
-function RotatingCube() {
-  const groupRef = useRef()
+// ─── Viking Court 3D ──────────────────────────────────────────────────────────
+function VikingCourt() {
+  const group = useRef()
+  const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/vikingcourt.glb`)
+  const { actions, names } = useAnimations(animations, group)
 
-  useFrame((state) => {
-    if (!groupRef.current) return
-    const t = state.clock.elapsedTime
-    groupRef.current.rotation.y = scrollState.progress * Math.PI * 8 + t * 0.25
-    groupRef.current.rotation.x = scrollState.progress * Math.PI * 3 + t * 0.1
-  })
+  useEffect(() => {
+    if (names.length > 0) {
+      const action = actions[names[0]]
+      action.reset().fadeIn(0.4).play()
+      return () => action.fadeOut(0.4)
+    }
+  }, [actions, names])
 
   return (
-    <group ref={groupRef}>
-      {/* Solid cube */}
-      <mesh>
-        <boxGeometry args={[2.2, 2.2, 2.2]} />
-        <meshStandardMaterial color="#FF6B00" metalness={0.6} roughness={0.15} />
-      </mesh>
-      {/* Wireframe halo */}
-      <mesh>
-        <boxGeometry args={[2.42, 2.42, 2.42]} />
-        <meshBasicMaterial color="#FF6B00" wireframe transparent opacity={0.25} />
-      </mesh>
+    <group ref={group} position={[0, -1, 0]} scale={1}>
+      <primitive object={scene} />
     </group>
   )
 }
@@ -217,7 +211,7 @@ export default function App() {
           <directionalLight position={[6, 6, 6]} intensity={1.8} />
           <directionalLight position={[-4, -2, -4]} color="#FF6B00" intensity={0.8} />
           <pointLight position={[0, 0, 4]} intensity={1.5} />
-          <RotatingCube />
+          <VikingCourt />
           <Drakkar />
         </Canvas>
       </div>
@@ -267,3 +261,4 @@ export default function App() {
 }
 
 useGLTF.preload(`${import.meta.env.BASE_URL}models/drakkar_web.glb`)
+useGLTF.preload(`${import.meta.env.BASE_URL}models/vikingcourt.glb`)
